@@ -4,7 +4,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
 <title>Avery Career Hub</title>
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.0.0/lib/msal-browser.min.js"></script>
+<script src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
+<script>
+  window.addEventListener("load", function () {
+    if (typeof window.msal === "undefined") {
+      console.error("Microsoft authentication library failed to load.");
+    }
+  });
+</script>
 <style>
 :root{--bg:#f5f7fb;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--purple:#4f46e5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -100,9 +107,9 @@ document.getElementById("save").onclick=()=>{
 document.getElementById("demo").onclick=()=>{let n=Date.now();S.items=[{id:"1",name:"Jordan Lee",email:"jordan@example.com",company:"Automation Co.",subject:"Controls Engineer opportunity",preview:"Your background caught my eye. Are you free for a quick call?",date:new Date(n-3600000).toISOString(),dir:"inbound"},{id:"2",name:"Morgan Patel",email:"morgan@example.com",company:"Motion Systems",subject:"Interview confirmation",preview:"Looking forward to speaking with you Thursday at 2 PM.",date:new Date(n-86400000).toISOString(),dir:"inbound"},{id:"3",name:"Casey Smith",email:"casey@example.com",company:"Robotics Inc.",subject:"Re: Introduction",preview:"Thanks again. I sent over my resume and would love to stay in touch.",date:new Date(n-172800000).toISOString(),dir:"outbound"}];save();render();document.getElementById("dlg").close()};
 document.getElementById("search").oninput=e=>{S.q=e.target.value;render()};document.getElementById("tabs").onclick=e=>{if(!e.target.classList.contains("tab"))return;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));e.target.classList.add("on");S.filter=e.target.textContent;render()};
 async function token(){
- if(!S.cid)throw Error("Open Settings and add your Microsoft Application (client) ID first.");
+ if(!S.cid)throw Error("Open Settings and add your Microsoft Application (client) ID first."); if(typeof window.msal==="undefined")throw Error("Microsoft sign-in did not load. Refresh this page in Safari and try again.");
  const app=new msal.PublicClientApplication({auth:{clientId:S.cid,authority:"https://login.microsoftonline.com/consumers",redirectUri:location.origin+location.pathname},cache:{cacheLocation:"localStorage"}});
- await app.initialize();let a=app.getAllAccounts()[0];if(!a)a=(await app.loginPopup({scopes:["User.Read","Mail.Read"]})).account;
+ let a=app.getAllAccounts()[0];if(!a)a=(await app.loginPopup({scopes:["User.Read","Mail.Read"]})).account;
  try{return(await app.acquireTokenSilent({scopes:["User.Read","Mail.Read"],account:a})).accessToken}catch{return(await app.acquireTokenPopup({scopes:["User.Read","Mail.Read"],account:a})).accessToken}
 }
 async function getAll(url,t,pages=4){let out=[];while(url&&pages--){let r=await fetch(url,{headers:{Authorization:`Bearer ${t}`}});if(!r.ok)throw Error("Microsoft Graph error "+r.status);let j=await r.json();out.push(...j.value);url=j["@odata.nextLink"]}return out}
